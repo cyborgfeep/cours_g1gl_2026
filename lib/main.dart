@@ -1,7 +1,13 @@
+import 'package:camera/camera.dart';
 import 'package:cours_g1gl_2026/screens/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-void main() {
+late List<CameraDescription> cameras;
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  initializeDateFormatting('fr', null);
+  cameras = await availableCameras();
   runApp(const MyApp());
 }
 
@@ -31,6 +37,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.red),
       ),
+      debugShowCheckedModeBanner: false,
       home: const HomeScreen(),
     );
   }

@@ -1,6 +1,9 @@
 import 'package:cours_g1gl_2026/models/option.dart';
+import 'package:cours_g1gl_2026/models/transaction.dart';
+import 'package:cours_g1gl_2026/screens/scan_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -12,10 +15,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool isVisible = true;
+
+  var format = DateFormat.yMd('fr');
   void setVisible() {
     setState(() {
       isVisible = !isVisible;
     });
+  }
+
+  bool isMinus(TransactionType t) {
+    switch (t) {
+      case TransactionType.envoi:
+      case TransactionType.paiement:
+      case TransactionType.retrait:
+        return true;
+      default:
+        return false;
+    }
   }
 
   @override
@@ -75,51 +91,61 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Column(
                     children: [
-                      Container(
-                        height: 220,
-                        margin: EdgeInsets.symmetric(horizontal: 60),
-                        decoration: BoxDecoration(
-                          color: Colors.blue,
-                          borderRadius: BorderRadius.circular(25),
-                          image: DecorationImage(
-                            image: AssetImage('assets/images/bg.png'),
-                            fit: BoxFit.cover,
-                            colorFilter: ColorFilter.mode(
-                              Colors.black.withValues(alpha: .2),
-                              BlendMode.srcIn,
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ScanScreen(),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          height: 220,
+                          margin: EdgeInsets.symmetric(horizontal: 60),
+                          decoration: BoxDecoration(
+                            color: Colors.blue,
+                            borderRadius: BorderRadius.circular(25),
+                            image: DecorationImage(
+                              image: AssetImage('assets/images/bg.png'),
+                              fit: BoxFit.cover,
+                              colorFilter: ColorFilter.mode(
+                                Colors.black.withValues(alpha: .2),
+                                BlendMode.srcIn,
+                              ),
                             ),
                           ),
-                        ),
-                        child: Center(
-                          child: Container(
-                            height: 180,
-                            width: 170,
-                            padding: EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: Column(
-                              children: [
-                                SizedBox(
-                                  width: 135,
-                                  child: PrettyQrView.data(data: 'Hello Isi'),
-                                ),
-                                SizedBox(height: 5),
-                                Row(
-                                  mainAxisAlignment: .center,
-                                  children: [
-                                    Icon(Icons.camera_alt, size: 20),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      'Scanner',
-                                      style: GoogleFonts.dmSans(
-                                        fontWeight: FontWeight.w600,
+                          child: Center(
+                            child: Container(
+                              height: 180,
+                              width: 170,
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(25),
+                              ),
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    width: 135,
+                                    child: PrettyQrView.data(data: 'Hello Isi'),
+                                  ),
+                                  SizedBox(height: 5),
+                                  Row(
+                                    mainAxisAlignment: .center,
+                                    children: [
+                                      Icon(Icons.camera_alt, size: 20),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        'Scanner',
+                                        style: GoogleFonts.dmSans(
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -139,8 +165,56 @@ class _HomeScreenState extends State<HomeScreen> {
                       Divider(thickness: 8, color: Colors.grey.shade300),
                       ListView.builder(
                         shrinkWrap: true,
-                        itemCount: 1,
-                        itemBuilder: (context, index) {},
+                        itemCount: Transaction.transList.length,
+                        padding: EdgeInsets.only(top: 15),
+                        physics: ClampingScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          Transaction t = Transaction.transList[index];
+
+                          var dateString = format.format(t.tDate);
+                          return Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Column(
+                              crossAxisAlignment: .start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: .spaceBetween,
+                                  children: [
+                                    Text(
+                                      '${t.type == TransactionType.envoi
+                                          ? 'À '
+                                          : t.type == TransactionType.reception
+                                          ? 'De '
+                                          : ''}${t.title}',
+                                      style: GoogleFonts.dmSans(
+                                        color: Colors.deepPurpleAccent,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${isMinus(t.type) ? '-' : ''}${t.amount} F',
+                                      style: GoogleFonts.dmSans(
+                                        color: Colors.deepPurpleAccent,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 5),
+                                Text(
+                                  dateString,
+                                  style: GoogleFonts.dmSans(
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
